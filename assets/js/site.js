@@ -183,4 +183,89 @@
       addEventListener('resize', function () { if (!moving) moving = requestAnimationFrame(drift); });
     }
   }
+
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 가벼운 등장 효과 ----------
+     요소가 화면에 들어올 때 한 번만 나타남.
+     [선택자(쉼표로 묶으면 동시에), 효과, 추가 지연(초)]
+     up: 살짝 올라옴 / pop: 살짝 커짐 / line: 점선이 위에서 아래로 그려짐 */
+  function named(n) { return '[data-framer-name="' + n + '"]'; }
+  var home = named('메인') + ' ', persona = named('페르소나2') + ' ', solution = named('솔루션3') + ' ';
+  var REVEAL = [
+    // 메인: User Personas
+    [named('User Personas'), 'up'],
+    [persona + named('김은지'), 'up'],
+    [persona + named('박민수'), 'up', .06],
+    [persona + named('Rectangle 3024') + ',' + persona + '[data-framer-name^="“ 싫은데도"]', 'pop', .3],
+    [persona + named('Rectangle 3028') + ',' + persona + '[data-framer-name^="“ 전화만"]', 'pop', .3],
+    // 메인: Solution
+    [home + named('Ellipse 34'), 'pop'], [home + named('Ellipse 33'), 'pop'], [home + named('Ellipse 32'), 'pop'],
+    [home + named('Ellipse 35') + ',' + home + named('Ellipse 91'), 'pop'],
+    [named('Solution'), 'up'],
+    ['[data-framer-name^="NO력은 ‘콜포비아’"]', 'up'],
+    [solution + named('성장 연습실'), 'pop'],
+    [solution + named('ai페르소나'), 'pop', .06],
+    [solution + named('다정한 소통 리포트'), 'pop', .12],
+    // 기능: 텍스트 훈련
+    ['.framer-1ptisme', 'up'], ['.framer-1sd9rle', 'up'], ['.framer-2a3711', 'line', .2],
+    ['.framer-onw91q,.framer-1gqlzwc', 'up'], ['.framer-1n9bxku', 'up'], ['.framer-9c43ff', 'up'],
+    ['.framer-nyzclk', 'up'], ['.framer-1droep8', 'up'], ['.framer-ltxme0', 'line', .2],
+    ['.framer-btxc41,.framer-aqn6wm', 'up'], ['.framer-34f0zc', 'up'], ['.framer-1kwhuqo', 'up'],
+    ['.framer-14fr09u', 'line'], ['.framer-pazm3g', 'up'],
+    ['.framer-1266lwi,.framer-1eqvixb', 'up'], ['.framer-ynn3px', 'up'],
+    ['.framer-131kkn3', 'up'], ['.framer-1clx7br', 'up'], ['.framer-i95v1x', 'line', .2], ['.framer-1ma88a9', 'up'],
+    ['.framer-14u7wn8', 'line'], ['.framer-1713tbn', 'up'], ['.framer-ex6j9,.framer-1bc2sbb', 'up'], ['.framer-11jhk2h', 'up'],
+    // 기능: 전화 훈련
+    ['.framer-14bbylu', 'up'],
+    ['.framer-1753juv', 'up'], ['.framer-k8xquw', 'up'], ['.framer-9wr1pg', 'up', .06], ['.framer-19i45g2', 'up'],
+    ['.framer-15mky9u', 'line'],
+    ['.framer-16km8u0', 'up'], ['.framer-1wqva63', 'up'], ['.framer-d7ktg5', 'up', .06],
+    ['.framer-agz6y2,.framer-11hwvv7', 'up'], ['.framer-1bh4h2i', 'up'], ['.framer-oi2n9x', 'line'],
+    ['.framer-xc3ktg', 'up'], ['.framer-u3fnq2', 'up'], ['.framer-p7h151', 'up', .06],
+    ['.framer-184emwh,.framer-nfa58w', 'up'], ['.framer-1ku70qw', 'up']
+  ];
+  if (!calm) {
+    var units = new Map();
+    var seen = new IntersectionObserver(function (entries) {
+      entries.filter(function (e) { return e.isIntersecting; })
+        .map(function (e) { seen.unobserve(e.target); return units.get(e.target); })
+        .sort(function (a, b) { return a.order - b.order; })
+        .forEach(function (u, i) {
+          u.els.forEach(function (el) {
+            el.style.animationDelay = (Math.min(i, 5) * 0.09 + u.delay).toFixed(2) + 's';
+            el.classList.add('rv-' + u.type);
+            el.classList.remove('rv-wait');
+            el.addEventListener('animationend', function done(e) {
+              if (e.target !== el) return;
+              el.removeEventListener('animationend', done);
+              el.classList.remove('rv-' + u.type);
+              el.style.animationDelay = '';
+            });
+          });
+        });
+    }, { rootMargin: '0px 0px -14% 0px' });
+    REVEAL.forEach(function (r, order) {
+      var els = Array.prototype.slice.call(document.querySelectorAll(r[0]));
+      if (!els.length) return;
+      // 페이지를 열 때 이미 보이거나 지나친 부분은 그대로 둠
+      if (els[0].getBoundingClientRect().top < innerHeight) return;
+      els.forEach(function (el) { el.classList.add('rv-wait'); });
+      units.set(els[0], { els: els, type: r[1], delay: r[2] || 0, order: order });
+      seen.observe(els[0]);
+    });
+  }
+
+  /* ---------- 맨 위로 버튼 ---------- */
+  var top = document.createElement('button');
+  top.type = 'button';
+  top.className = 'to-top';
+  top.setAttribute('aria-label', '맨 위로');
+  top.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  var overlay = document.getElementById('overlay');
+  overlay.parentNode.insertBefore(top, overlay); // 가이드 팝업보다 뒤에 오도록
+  top.addEventListener('click', function () { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
+  var toggleTop = function () { top.classList.toggle('on', scrollY > innerHeight * 0.8); };
+  addEventListener('scroll', toggleTop, { passive: true });
+  toggleTop();
 })();

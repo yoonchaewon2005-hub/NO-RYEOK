@@ -18,7 +18,7 @@ Framer로 만든 사이트를 HTML, CSS, JavaScript만으로 다시 구현한 �
 
 - `assets/images`, `assets/fonts`: 기존 사이트의 원본 파일
 - `assets/css/페이지이름.css`: 페이지별 스타일, `site.css`: 공통 추가 스타일, `fonts.css`: 글꼴
-- `assets/js/site.js`: 호버 전환, 가이드 팝업, 영상 재생
+- `assets/js/site.js`: 호버 전환, 가이드 팝업, 영상 재생, 스크롤 등장 효과, 맨 위로 버튼
 - `assets/js/fit.js`: 1920px 기준 디자인을 화면 너비에 맞춰 같은 비율로 확대·축소
 - 각 HTML 아래쪽의 `<template data-hover="...">`가 호버했을 때의 내용입니다. 글자를 고칠 때 본문과 함께 수정하세요.
 
