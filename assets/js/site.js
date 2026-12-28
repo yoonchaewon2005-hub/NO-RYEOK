@@ -119,4 +119,68 @@
       btn.remove();
     });
   });
+
+  /* ---------- 메인 Background 구간 ----------
+     1) 화면에 들어오면 말풍선이 차례로, 이어서 두 줄 문장이 나타남 (한 번만)
+     2) 뒤쪽 흐린 문장들은 스크롤에 맞춰 줄마다 좌우로 천천히 흐름
+     '동작 줄이기'를 켠 기기에서는 실행하지 않음 */
+  var scene = document.querySelector('[data-framer-name="물음표5"]');
+  if (scene && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var headline = document.querySelector('[data-framer-name^="편집된 소통에 익숙해진"]');
+    var lines = headline ? Array.prototype.slice.call(headline.querySelectorAll('p')) : [];
+    // 등장 순서와 말풍선 꼬리 위치 (꼬리 쪽에서 커지도록)
+    var bubbles = [['b5', '80% 100%'], ['b1', '88% 100%'], ['b4', '14% 100%'], ['b2', '85% 0%'], ['b3', '14% 0%']];
+    var CARD = { b1: 'framer-jy6wl7', b2: 'framer-17bo8qi', b3: 'framer-18zckdp', b4: 'framer-1pr240v', b5: 'framer-o527ue' };
+    bubbles = bubbles.map(function (b) {
+      var el = scene.querySelector('.' + CARD[b[0]]).parentElement;
+      el.style.transformOrigin = b[1];
+      return el;
+    });
+    var parts = bubbles.concat(lines);
+    parts.forEach(function (el) { el.classList.add('bg-wait'); });
+
+    var enter = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      enter.disconnect();
+      parts.forEach(function (el, i) {
+        var isBubble = i < bubbles.length;
+        el.style.animationDelay = (isBubble ? i * 0.13 : 0.6 + (i - bubbles.length) * 0.18) + 's';
+        el.classList.add(isBubble ? 'bg-bubble' : 'bg-line');
+        el.classList.remove('bg-wait');
+      });
+    }, { rootMargin: '0px 0px -30% 0px' });
+    enter.observe(headline || scene);
+
+    // 흐린 문장: 같은 높이에 있는 것끼리 한 줄로 묶음
+    var wall = document.querySelector('[data-framer-name="Group 995"]');
+    if (wall) {
+      var rows = [];
+      Array.prototype.forEach.call(wall.children, function (el) {
+        var y = el.offsetTop;
+        var row = rows.find(function (r) { return Math.abs(r.y - y) < 20; });
+        if (!row) rows.push(row = { y: y, els: [] });
+        row.els.push(el);
+      });
+      rows.sort(function (a, b) { return a.y - b.y; });
+      var DRIFT = 70, now = null, moving = 0;
+      var goal = function () { // 구간이 화면을 지나는 정도: -1 ~ 1
+        var r = wall.getBoundingClientRect();
+        var t = (r.top + r.height / 2 - innerHeight / 2) / ((innerHeight + r.height) / 2);
+        return Math.max(-1, Math.min(1, t));
+      };
+      var drift = function () {
+        var g = goal();
+        now = now === null ? g : now + (g - now) * 0.12;
+        if (Math.abs(g - now) < 0.001) now = g;
+        rows.forEach(function (row, i) {
+          var x = (now * DRIFT * (i % 2 ? -1 : 1)).toFixed(1) + 'px';
+          row.els.forEach(function (el) { el.style.translate = x; });
+        });
+        moving = now === g ? 0 : requestAnimationFrame(drift);
+      };
+      drift();
+      addEventListener('scroll', function () { if (!moving) moving = requestAnimationFrame(drift); }, { passive: true });
+      addEventListener('resize', function () { if (!moving) moving = requestAnimationFrame(drift); });
+    }
+  }
 })();

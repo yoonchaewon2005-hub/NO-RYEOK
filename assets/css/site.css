@@ -24,3 +24,14 @@ html { overflow-y: scroll; }
   content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 3px;
   background: inherit; pointer-events: none;
 }
+
+/* 상단 내비게이션 높이: 145px → 123px (15% 축소). 메뉴 글자는 자동으로 세로 가운데 정렬 */
+[data-framer-name="네비게이션바"],
+.framer-1ghf1ax { height: 123px !important; }
+
+/* 메인 Background 구간: 말풍선이 하나씩 나타난 뒤 문장이 올라옴 (동작은 site.js) */
+.bg-wait { opacity: 0; }
+.bg-bubble { animation: bg-bubble .6s cubic-bezier(.3, 1.3, .6, 1) both; }
+.bg-line { animation: bg-line .8s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes bg-bubble { from { opacity: 0; scale: .88; translate: 0 14px; } }
+@keyframes bg-line { from { opacity: 0; translate: 0 24px; } }
