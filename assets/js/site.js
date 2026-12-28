@@ -77,10 +77,11 @@
   var trigger = document.querySelector('.framer-g0c226');
   if (modal && trigger) {
     var layer = document.getElementById('overlay');
-    var isOpen = false, fade = null;
+    var isOpen = false, fade = null, closing = 0;
 
     var show = function () {
       if (isOpen) return;
+      clearTimeout(closing);
       if (fade) { fade.cancel(); layer.replaceChildren(); }
       isOpen = true;
       layer.appendChild(modal.content.cloneNode(true));
@@ -96,8 +97,9 @@
       var backdrop = layer.querySelector('.framer-1auajq2');
       var from = getComputedStyle(backdrop).opacity;
       fade.cancel();
-      var out = fade = backdrop.animate([{ opacity: from }, { opacity: 0 }], { duration: 1000, easing: 'cubic-bezier(.12,.23,.5,1)', fill: 'both' });
-      out.onfinish = function () { if (!isOpen) { layer.replaceChildren(); fade = null; } };
+      fade = backdrop.animate([{ opacity: from }, { opacity: 0 }], { duration: 1000, easing: 'cubic-bezier(.12,.23,.5,1)', fill: 'both' });
+      // 화면이 가려져 애니메이션이 멈춰도 반드시 닫히도록 타이머로 제거
+      closing = setTimeout(function () { layer.replaceChildren(); fade = null; }, 1000);
     };
     trigger.addEventListener('click', show);
     trigger.addEventListener('keydown', function (e) { if (e.key === 'Enter') show(); });
