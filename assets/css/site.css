@@ -8,3 +8,19 @@ html body { background: rgb(255, 255, 255); }
 .framer-g0c226 { cursor: pointer; }
 .yt-play path:first-child { fill: #212121; }
 article:hover > .yt-play path:first-child { fill: #f00; fill-opacity: 1; }
+
+/* 화면 너비 맞춤 (배율은 assets/js/fit.js가 계산) */
+html { overflow-y: scroll; }
+#main { zoom: var(--fit, 1); }
+
+/* 왼쪽으로 4~8px 밀린 배경 때문에 오른쪽 끝에 보이던 흰 줄을 같은 배경으로 채움 */
+.framer-tvrw71::after, .framer-139xbrb::after, .framer-quo9md::after,
+.framer-y6medc::after, .framer-1psvf8a::after, .framer-107iy8c::after,
+.framer-1ul8531::after, .framer-1s3y8yv::after, .framer-17j8hk9::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 10px;
+  background: inherit; pointer-events: none;
+}
+.framer-26at3f::before {
+  content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 3px;
+  background: inherit; pointer-events: none;
+}
