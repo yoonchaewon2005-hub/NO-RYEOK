@@ -1,0 +1,10 @@
+html body { background: rgb(255, 255, 255); }
+
+/* 감성 호소 이 대리 카드: 배경색 1초 전환 */
+.framer-7r812v { transition: background-color 1s cubic-bezier(.44, 0, .56, 1); }
+.framer-7r812v.hover { background-color: rgb(250, 251, 252) !important; }
+
+/* UX Writing 가이드 버튼 / 영상 */
+.framer-g0c226 { cursor: pointer; }
+.yt-play path:first-child { fill: #212121; }
+article:hover > .yt-play path:first-child { fill: #f00; fill-opacity: 1; }
